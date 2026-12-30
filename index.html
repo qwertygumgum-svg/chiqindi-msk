@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chiqindi Nazorat MSK</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#27a243">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,sans-serif;background:#1c2130;color:#eef1f7}
+header{background:#27a243;padding:12px 16px;display:flex;gap:12px;align-items:center;position:sticky;top:0;z-index:5}
+header b{font-size:19px;display:block}header small{opacity:.9}
+.grow{flex:1}
+button,input,select{font:inherit;border-radius:10px;padding:11px 12px;border:1px solid #333b52;background:#151927;color:#eef1f7;max-width:100%}
+button{background:#34483f;border-color:#3f584b;font-weight:600;cursor:pointer}
+button.main{background:#27a243;border-color:#27a243}
+button.red{background:#5a2b31;border-color:#7a3a42}
+button.sm{padding:6px 10px;font-size:13px}
+#search{padding:12px 16px;position:relative;background:#1c2130}
+#search input{width:100%;font-size:17px;padding:14px}
+#found{position:absolute;left:16px;right:16px;top:66px;background:#151927;border:1px solid #333b52;border-radius:12px;z-index:4;max-height:320px;overflow:auto}
+#found div{padding:12px;border-bottom:1px solid #2a3145;cursor:pointer}
+.layout{display:flex;align-items:flex-start}
+nav{width:220px;padding:0 0 16px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:76px}
+nav button{text-align:left;background:transparent;border-color:transparent}
+nav button.on{background:#34483f;border-color:#3f584b}
+main{flex:1;min-width:0;padding:0 16px 32px}
+.page{animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h2{font-size:19px;margin:8px 0 12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-bottom:12px}
+.stats{grid-template-columns:repeat(3,1fr)}
+.card{background:#151927;border:1px solid #333b52;border-radius:16px;padding:14px}
+.card.click{cursor:pointer}.card.click:hover{border-color:#27a243}
+.card .n{font-size:30px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.muted{color:#9aa3b8;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.wide{overflow-x:auto;background:#151927;border:1px solid #333b52;border-radius:16px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px;border-bottom:1px solid #2a3145;text-align:left;white-space:nowrap}
+th{color:#9aa3b8;font-weight:500;cursor:pointer}
+tr[data-act]{cursor:pointer}tr[data-act]:hover{background:#1f2536}
+.ok{color:#4fd06f}.no{color:#ff6b6b}.mid{color:#ffc24b}
+.bar{height:14px;background:#2a3145;border-radius:8px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:#27a243;transition:width .5s}
+dialog{background:#1c2130;color:#eef1f7;border:1px solid #333b52;border-radius:16px;width:min(640px,94vw);max-height:88vh;padding:16px}
+dialog::backdrop{background:#000a}
+form.fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{display:grid;gap:4px;font-size:13px;color:#9aa3b8;grid-template-columns:minmax(0,1fr)}
+input,select{min-width:0}form.fields>*{min-width:0;width:100%}
+.center{max-width:440px;margin:24px auto;padding:0 16px}
+.center button,.center input{width:100%;margin-bottom:10px}
+#msg{position:fixed;bottom:12px;left:12px;right:12px;margin:auto;max-width:600px;background:#000;border:1px solid #444;padding:12px;border-radius:10px;display:none;z-index:9}
+.pager span{text-align:center}button:disabled{opacity:.4}
+#tabs{display:none}
+header b{line-height:1.2}
+#month{width:165px}
+[hidden]{display:none!important}
+@media(max-width:800px){
+  header{padding:8px 10px;gap:8px}header b{font-size:14px}header small{font-size:12px}
+  #month{width:140px;padding:8px;font-size:14px}
+  input,select{font-size:16px}
+  #search{padding:10px}#found{left:10px;right:10px;top:62px}
+  main{padding:0 10px 90px}
+  nav{display:none;position:fixed;left:8px;right:8px;width:auto;top:auto;bottom:76px;background:#151927;border:1px solid #333b52;border-radius:16px;padding:8px;z-index:6;max-height:70vh;overflow:auto}
+  nav.open{display:flex}
+  #tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:#151927;border-top:1px solid #333b52;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:7}
+  #tabs button{background:transparent;border:0;padding:6px 0;font-size:12px;color:#9aa3b8;display:grid;gap:2px;justify-items:center}
+  #tabs button span{font-size:20px}
+  #tabs button.on{background:#27a243;color:#fff}
+  #msg{bottom:80px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .card .n{font-size:22px}
+}
+@media(max-width:600px){
+  .wide{background:none;border:0;overflow:visible}
+  table,tbody,tr,td{display:block}thead{display:none}
+  tr{background:#151927;border:1px solid #333b52;border-radius:14px;padding:6px 12px;margin-bottom:8px}
+  td{display:flex;justify-content:space-between;gap:12px;white-space:normal;text-align:right;padding:5px 0;border:0;overflow-wrap:anywhere}
+  td::before{content:attr(data-label);color:#9aa3b8;text-align:left}
+  .row>input,.row>select,.row>label{flex:1 1 140px}
+}
+</style>
+</head>
+<body>
+<header><div class="grow"><b>CHIQINDI NAZORAT MSK</b><small>Shodlik mahallasi</small></div><button id="refresh" data-act="refresh" hidden title="Yangilash">🔄</button><input id="month" type="month" hidden></header>
+
+<div id="start" class="center">
+<h2>Kimsiz?</h2>
+<button class="main" data-act="boss">Man rahbarman</button>
+<button data-act="resident">Man aholi</button>
+</div>
+<div id="resident" class="center" hidden>
+<h2>To‘lovlarimni tekshirish</h2>
+<form id="residentForm"><input name="phone" type="tel" placeholder="Telefon raqamingiz" required><input name="house" placeholder="Uy raqami" required><button class="main">Tekshirish</button></form>
+<p id="result" style="white-space:pre-line"></p>
+<button data-act="home">Orqaga</button>
+</div>
+<div id="login" class="center" hidden>
+<h2>Kirish</h2>
+<form id="loginForm"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Maxfiy kod (parol)" required><button class="main">Kirish</button></form>
+<button data-act="home">Orqaga</button>
+</div>
+
+<div id="app" hidden>
+<div id="search"><input id="q" type="search" inputmode="tel" placeholder="🔍 Telefon raqami bo‘yicha qidirish"><div id="found" hidden></div></div>
+<div class="layout"><nav id="nav"></nav><main id="main"></main></div>
+<div id="tabs"></div>
+</div>
+<dialog id="dlg"></dialog>
+<div id="msg"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const URL_ = 'https://yejwkpnyjwglvlmytvwl.supabase.co';
+const KEY_ = 'sb_publishable_kyrcKZp-mAgrZHpi8KdqJw_32BTPNo2';
+const PRICE = 8000, START = '2027-01';
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = v => Number(v).toLocaleString('ru') + ' so‘m';
+const digits = v => String(v || '').replace(/\D/g, '');
+const monthNo = m => Number(m.slice(0,4))*12 + Number(m.slice(5,7)) - 1;
+const monthStr = n => Math.floor(n/12) + '-' + String(n%12+1).padStart(2,'0');
+const day = d => new Date(d).toLocaleDateString('ru');
+const now = new Date();
+let thisMonth = monthStr(now.getFullYear()*12 + now.getMonth());
+if (thisMonth < START) thisMonth = START;
+
+let db = null, user = null, manager = false, timer;
+let data = {streets:[], households:[], payments:[], tariffs:[]};
+let page = 'home', filters = {}, sort = {col:0, dir:1};
+
+const say = t => { const m=$('#msg'); m.textContent=t; m.style.display='block'; clearTimeout(timer); timer=setTimeout(()=>m.style.display='none', 5000) };
+const show = id => { ['start','resident','login','app'].forEach(i => $('#'+i).hidden = i!==id); $('#month').hidden = $('#refresh').hidden = id!=='app'; };
+
+/* ---------- Excel (CSV) yuklab olish ---------- */
+const EXCEL_LIMIT = 3;
+let currentExport = null;
+function downloadExcel(filename, headers, rows){
+  const csvCell = v => {
+    const s = String(v ?? '').replace(/"/g, '""');
+    return /[;"\n\r]/.test(s) ? `"${s}"` : s;
+  };
+  const lines = [headers.map(csvCell).join(';'), ...rows.map(r => r.map(csvCell).join(';'))];
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  say('Excel fayl yuklab olindi');
+}
+function excelBtn(count){
+  return count >= EXCEL_LIMIT ? `<button class="sm main" data-act="excel">📥 Excel yuklab olish (${count})</button>` : '';
+}
+
+/* ---------- hisob ---------- */
+function priceAt(n){ let p = PRICE; data.tariffs.forEach(t => { if (monthNo(t.start_month) <= n) p = Number(t.price) }); return p }
+let idx = {house:new Map(), street:new Map(), pays:new Map(), calc:new Map()};
+function index(){
+  idx = {house:new Map(data.households.map(h => [h.id,h])), street:new Map(data.streets.map(x => [x.id,x.name])), pays:new Map(), calc:new Map()};
+  data.payments.forEach(p => { if (!idx.pays.has(p.household_id)) idx.pays.set(p.household_id, []); idx.pays.get(p.household_id).push(p) });
+}
+const paysOf = h => [...(idx.pays.get(h.id) || [])];
+function calc(h, month = $('#month').value){
+  const k = h.id+'|'+month;
+  if (!idx.calc.has(k)) idx.calc.set(k, compute(h, month));
+  return idx.calc.get(k);
+}
+function compute(h, month){
+  const ok = paysOf(h).filter(p => p.status !== 'cancelled');
+  const added = new Date(h.created_at);
+  const first = Math.max(monthNo(START), Math.min(added.getFullYear()*12+added.getMonth(), ...ok.map(p => monthNo(p.service_month))));
+  const last = monthNo(month);
+  let charged = 0;
+  for (let n = first; n <= last; n++) charged += priceAt(n) * (h.people_count || 1);
+  const paid = ok.filter(p => monthNo(p.service_month) <= last).reduce((a,p) => a+Number(p.amount), 0);
+  const fee = last >= first ? priceAt(last)*(h.people_count || 1) : 0;
+  const debt = Math.max(0, charged-paid);
+  return {charged, paid, debt, fee, extra: Math.max(0, paid-charged), monthDebt: Math.min(fee, debt)};
+}
+const status = c => c.debt === 0 ? ['To‘langan','ok'] : c.paid > 0 && c.debt < c.fee ? ['Qisman','mid'] : ['Qarzdor','no'];
+const badge = c => { const [t,k] = status(c); return `<span class="${k}">${t}</span>` };
+const active = () => data.households.filter(h => h.active !== false);
+const street = id => idx.street.get(id) || '';
+const address = h => `${street(h.street_id)}, ${h.house_no}-uy`;
+const house = id => idx.house.get(id);
+const sum = (list, f) => list.reduce((a,x) => a+f(x), 0);
+
+/* ---------- ma’lumotlar ---------- */
+async function all(table){
+  const key = table === 'tariffs' ? 'start_month' : 'id';
+  let list = [];
+  for (let from = 0;; from += 1000){
+    const {data:part, error} = await db.from(table).select('*').order(key).range(from, from+999);
+    if (error) throw error;
+    list = list.concat(part);
+    if (part.length < 1000) return list;
+  }
+}
+async function reload(){
+  for (const t of Object.keys(data)){
+    try { data[t] = await all(t) }
+    catch (e){ data[t] = []; say(`Xato (${t}): ${e.message}. baza.sql faylini ishga tushiring.`) }
+  }
+  data.payments = data.payments.filter(p => p.service_month >= START);
+  index();
+  render();
+}
+async function save(table, row, id){
+  const q = db.from(table);
+  const res = id ? await q.update(row).eq('id', id).select()
+    : table === 'tariffs' ? await q.upsert(row).select() : await q.insert(row).select();
+  if (res.error) throw res.error;
+  if (!res.data.length) throw new Error('Buni faqat rahbar qila oladi');
+  const key = table === 'tariffs' ? 'start_month' : 'id';
+  for (const r of res.data){
+    const i = data[table].findIndex(x => x[key] === r[key]);
+    if (i < 0) data[table].push(r); else data[table][i] = r;
+  }
+  if (table === 'tariffs') data.tariffs.sort((a,b) => a.start_month.localeCompare(b.start_month));
+  index();
+}
+async function remove(table, id){
+  const {data:gone, error} = await db.from(table).delete().eq('id', id).select();
+  if (error) throw new Error(error.code === '23503' ? 'Avval shu ko‘chadagi xonadonlarni o‘chiring' : error.message);
+  if (!gone.length) throw new Error('Buni faqat rahbar qila oladi');
+  data[table] = data[table].filter(x => x.id !== id);
+  if (table === 'households') data.payments.forEach(p => { if (p.household_id === id) p.household_id = null });
+  index();
+}
+
+/* ---------- sahifalar ---------- */
+const table = (head, rows, sortable) => `<div class="wide"><table><thead><tr>${head.map((h,i) => `<th ${sortable?`data-act="sort" data-id="${i}"`:''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${head.length}" class="muted">Ma’lumot yo‘q</td></tr>`}</tbody></table></div>`;
+const card = (label, value, cls='') => `<div class="card"><div class="muted">${label}</div><div class="n ${cls}">${value}</div></div>`;
+const streetOptions = v => data.streets.map(s => `<option value="${s.id}" ${s.id==v?'selected':''}>${esc(s.name)}</option>`).join('');
+const residentRow = (h, c) => `<tr data-act="person" data-id="${h.id}"><td>${esc(h.owner_name)}</td><td>${esc(h.phone||'—')}</td><td>${esc(address(h))}</td><td>${money(c.charged)}</td><td>${money(c.paid)}</td><td class="${c.debt?'no':''}">${money(c.debt)}</td><td>${badge(c)}</td></tr>`;
+const HEAD = ['To‘lovchi (F.I.Sh.)','Telefon','Manzil','Hisoblangan','To‘langan','Qarz','Holat'];
+
+const pages = {
+  home: ['🏠 Bosh sahifa', () => {
+    currentExport = null;
+    const m = $('#month').value, list = active().map(h => [h, calc(h)]);
+    const plan = sum(list, x => x[1].fee), left = sum(list, x => x[1].monthDebt);
+    const got = sum(data.payments.filter(p => p.status!=='cancelled' && p.service_month.startsWith(m)), p => Number(p.amount));
+    const percent = plan ? Math.round((plan-left)/plan*100) : 0;
+    const bar = (label, v) => `<div class="row" style="justify-content:space-between;margin:0"><span>${label}</span><b>${money(v)}</b></div><div class="bar"><i style="width:${plan?Math.min(100,v/plan*100):0}%"></i></div>`;
+    return `<div class="grid stats">
+      ${card('🏘 Uylar (xonadonlar)', list.length)}${card('👥 Jami odamlar', sum(list, x => x[0].people_count || 1))}
+      ${card('📋 Oylik reja', money(plan))}${card('💰 Shu oy uchun tushum', money(got), 'ok')}
+      ${card('⏳ Olinishi kerak (jami qarz)', money(sum(list, x => x[1].debt)), 'mid')}${card('⚠️ Qarzdorlar', list.filter(x => x[1].debt).length, 'no')}</div>
+      <div class="card"><h2>Moliya: ${esc(m)}</h2>${bar('Reja', plan)}${bar('Yopilgan', plan-left)}${bar('To‘lanmagan', left)}
+      <div class="muted">Oylik reja bajarilishi</div><div class="n ${percent>=100?'ok':'mid'}">${percent}%</div></div>`;
+  }],
+  people: ['🏘 Uylar va To‘lovchilar', () => `<div class="row"><button class="main" data-act="editPerson">+ Uy / To‘lovchi qo‘shish</button>
+      <input data-filter="text" placeholder="Ism, telefon, uy raqami" value="${esc(filters.text)}">
+      <select data-sort><option value="0">Ism bo‘yicha</option><option value="2" ${sort.col===2?'selected':''}>Manzil bo‘yicha</option><option value="5" ${sort.col===5?'selected':''}>Qarz bo‘yicha</option></select>
+      <select data-filter="state"><option value="">Barcha holat</option>${['To‘langan','Qisman','Qarzdor'].map(s => `<option ${filters.state===s?'selected':''}>${s}</option>`).join('')}</select></div><div id="list"></div>`],
+  pay: ['💳 To‘lovlar', () => { currentExport = null; return `<div class="card"><h2>To‘lov qabul qilish</h2>${payForm()}</div>` }],
+  history: ['🧾 To‘lovlar tarixi', () => `<div class="row">
+      <input data-filter="phone" inputmode="tel" placeholder="Telefon" value="${esc(filters.phone)}">
+      <label>Sanadan<input type="date" data-filter="from" value="${esc(filters.from)}"></label><label>Sanagacha<input type="date" data-filter="to" value="${esc(filters.to)}"></label>
+      <select data-filter="street"><option value="">Barcha ko‘chalar</option>${data.streets.map(s => `<option value="${s.id}" ${filters.street==s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+      <select data-filter="pstate"><option value="">Barcha holat</option><option value="ok" ${filters.pstate==='ok'?'selected':''}>Tasdiqlangan</option><option value="cancelled" ${filters.pstate==='cancelled'?'selected':''}>Bekor qilingan</option></select></div><div id="list"></div>`],
+  debt: ['⚠️ Qarzdorlar', () => '<div id="list"></div>'],
+  report: ['📊 Hisobotlar', () => {
+    const last = monthNo($('#month').value), count = Number(filters.period || 1), months = [];
+    for (let n = Math.max(monthNo(START), last-count+1); n <= last; n++) months.push(monthStr(n));
+    const list = active();
+    currentExport = {
+      name: `hisobot_${$('#month').value}.csv`,
+      head: ['Manzil','To‘lovchi (F.I.Sh.)','Telefon',...months],
+      rows: list.map(h => [address(h), h.owner_name, h.phone || '', ...months.map(m => { const c = calc(h,m); return c.debt ? `Qarz ${c.debt}` : 'To‘langan' })])
+    };
+    return `<div class="row"><select data-filter="period">${[[1,'1 oy'],[6,'6 oy'],[12,'12 oy'],[999,'Hammasi']].map(([v,t]) => `<option value="${v}" ${v==count?'selected':''}>${t}</option>`).join('')}</select>${excelBtn(list.length)}</div>`
+      + paged(list, part => table(['Manzil','To‘lovchi (F.I.Sh.)',...months], part.map(h => `<tr data-act="person" data-id="${h.id}"><td>${esc(address(h))}</td><td>${esc(h.owner_name)}</td>${months.map(m => { const c = calc(h,m); return c.debt ? `<td class="no">Qarz ${money(c.debt)}</td>` : '<td class="ok">To‘langan</td>' }).join('')}</tr>`)));
+  }],
+  settings: ['⚙️ Sozlamalar', () => {
+    currentExport = null;
+    return `<div class="card"><h2>Tarif</h2><p>${esc($('#month').value)}: 1 kishi uchun <b>${money(priceAt(monthNo($('#month').value)))}</b></p>
+      <form class="fields" data-form="tariff"><label>Qaysi oydan<input name="month" type="month" min="${thisMonth}" required></label><label>Yangi narx<input name="price" type="number" min="1" required></label><button class="main">Tarifni o‘zgartirish</button></form></div><br>
+      <div class="card"><h2>Ko‘chalar</h2><form class="fields" data-form="street"><input name="name" placeholder="Ko‘cha nomi" required><button class="main">Qo‘shish</button></form>
+      ${data.streets.map(s => `<div class="row" style="justify-content:space-between;margin:10px 0 0"><span>${esc(s.name)}</span><button class="sm red" data-act="delStreet" data-id="${s.id}">O‘chirish</button></div>`).join('')}</div><br>
+      <button data-act="logout">Chiqish</button>`;
+  }]
+};
+
+function payOptions(text, id){
+  const t = String(text).trim().toLowerCase(), d = digits(t);
+  const found = id ? [house(id)] : active().filter(h => !t || (h.owner_name+' '+address(h)).toLowerCase().includes(t) || (d.length>2 && digits(h.phone).includes(d))).slice(0,SIZE);
+  return `<option value="">Tanlang (${found.length})</option>` + found.map(h => `<option value="${h.id}" ${h.id===id?'selected':''}>${esc(address(h))} — ${esc(h.owner_name)}</option>`).join('');
+}
+function suggest(f){ const h = house(+f.household_id.value); f.amount.value = h ? calc(h, f.month.value || thisMonth).debt || '' : '' }
+function payForm(id){
+  const month = $('#month').value;
+  return `<form class="fields" data-form="pay"><label>Qidirish<input type="search" data-pick placeholder="Ism, telefon yoki uy raqami"></label>
+    <label>Uy / To‘lovchi<select name="household_id" data-pay required>${payOptions('', id)}</select></label>
+    <label>Oy<input name="month" type="month" min="${START}" value="${month}" data-pay required></label>
+    <label>Summa<input name="amount" type="number" min="1" value="${id ? calc(house(id), month).debt || '' : ''}" required></label>
+    <label>Usul<select name="method"><option value="Naqd">Naqd pul</option><option>Click</option><option>Payme</option><option>Bank</option></select></label><button class="main">Qabul qilish</button></form>`;
+}
+function historyRows(list){
+  return list.sort((a,b) => String(b.created_at).localeCompare(a.created_at)).map(p => { const h = house(p.household_id) || {};
+    return `<tr data-act="payment" data-id="${p.id}"><td>${day(p.created_at)}</td><td>${esc(h.owner_name || 'O‘chirilgan uy')}</td><td>${esc(h.phone || '—')}</td><td>${h.id ? esc(address(h)) : '—'}</td><td>${money(p.amount)}</td><td>${esc(p.method)}</td><td class="${p.status==='cancelled'?'no':'ok'}">${p.status==='cancelled'?'Bekor qilingan':'Tasdiqlangan'}</td></tr>` });
+}
+const SIZE = 30;
+function paged(list, draw){
+  const pages_ = Math.max(1, Math.ceil(list.length/SIZE));
+  const n = Math.min(filters.n || 0, pages_-1);
+  return draw(list.slice(n*SIZE, (n+1)*SIZE)) + `<div class="row pager"><button data-act="pg" data-id="${n-1}" ${n?'':'disabled'}>←</button><span class="grow">${n+1} / ${pages_} · jami ${list.length}</span><button data-act="pg" data-id="${n+1}" ${n<pages_-1?'':'disabled'}>→</button></div>`;
+}
+const PHEAD = ['Sana','To‘lovchi','Telefon','Manzil','Summa','Usul','Holat'];
+function renderList(){
+  const box = $('#list'); if (!box) return;
+  if (page === 'debt'){
+    const list = active().map(h => [h, calc(h)]).filter(x => x[1].debt).sort((a,b) => b[1].debt-a[1].debt);
+    currentExport = {
+      name: `qarzdorlar_${$('#month').value}.csv`,
+      head: HEAD,
+      rows: list.map(([h,c]) => [h.owner_name, h.phone||'', address(h), c.charged, c.paid, c.debt, status(c)[0]])
+    };
+    box.innerHTML = (list.length >= EXCEL_LIMIT ? `<div class="row">${excelBtn(list.length)}</div>` : '')
+      + paged(list, part => table(HEAD, part.map(x => residentRow(...x))));
+  } else if (page === 'people'){
+    const t = (filters.text||'').toLowerCase(), d = digits(t);
+    let rows = active().map(h => [h, calc(h)]).filter(([h,c]) => (!t || (h.owner_name+' '+address(h)).toLowerCase().includes(t) || (d && digits(h.phone).includes(d))) && (!filters.state || status(c)[0]===filters.state));
+    const keys = [x => x[0].owner_name, x => x[0].phone||'', x => address(x[0]), x => x[1].charged, x => x[1].paid, x => x[1].debt, x => status(x[1])[0]];
+    const k = keys[sort.col];
+    rows.sort((a,b) => sort.dir * (typeof k(a)==='number' ? k(a)-k(b) : k(a).localeCompare(k(b), undefined, {numeric:true})));
+    currentExport = {
+      name: `uylar_${$('#month').value}.csv`,
+      head: HEAD,
+      rows: rows.map(([h,c]) => [h.owner_name, h.phone||'', address(h), c.charged, c.paid, c.debt, status(c)[0]])
+    };
+    box.innerHTML = (rows.length >= EXCEL_LIMIT ? `<div class="row">${excelBtn(rows.length)}</div>` : '')
+      + paged(rows, part => table(HEAD, part.map(x => residentRow(...x)), true));
+  } else if (page === 'history'){
+    const d = digits(filters.phone);
+    const list = data.payments.filter(p => { const h = house(p.household_id), date = new Date(p.created_at).toLocaleDateString('sv');
+      return (!d || digits(h?.phone).includes(d)) && (!filters.from || date >= filters.from) && (!filters.to || date <= filters.to)
+        && (!filters.street || (h && String(h.street_id) === String(filters.street))) && (!filters.pstate || (p.status||'ok') === filters.pstate) });
+    list.sort((a,b) => String(b.created_at).localeCompare(a.created_at));
+    currentExport = {
+      name: `tolovlar_tarixi_${$('#month').value}.csv`,
+      head: PHEAD,
+      rows: list.map(p => { const h = house(p.household_id) || {}; return [day(p.created_at), h.owner_name||'O‘chirilgan uy', h.phone||'', h.id?address(h):'', p.amount, p.method, p.status==='cancelled'?'Bekor qilingan':'Tasdiqlangan'] })
+    };
+    box.innerHTML = (list.length >= EXCEL_LIMIT ? `<div class="row">${excelBtn(list.length)}</div>` : '')
+      + paged(list, part => table(PHEAD, historyRows(part)));
+  }
+}
+function render(){
+  if ($('#app').hidden) return;
+  const allowed = Object.entries(pages).filter(([k]) => manager || k!=='settings');
+  const item = ([k,[t]]) => `<button data-act="go" data-id="${k}" class="${k===page?'on':''}">${t}</button>`;
+  $('#nav').innerHTML = allowed.map(item).join('') + (manager ? '' : '<button data-act="logout">🚪 Chiqish</button>');
+  const main_ = [['home','🏠','Bosh'],['people','🏘','Uylar'],['pay','💳','To‘lov'],['debt','⚠️','Qarz']];
+  $('#tabs').innerHTML = main_.map(([k,i,t]) => `<button data-act="go" data-id="${k}" class="${k===page?'on':''}"><span>${i}</span>${t}</button>`).join('')
+    + `<button data-act="more" class="${main_.some(x => x[0]===page)?'':'on'}"><span>☰</span>Yana</button>`;
+  $('#main').innerHTML = `<div class="page"><h2>${pages[page][0]}</h2>${pages[page][1]()}</div>`;
+  renderList();
+}
+// telefonda jadval qatorlari karta bo‘lib ko‘rinadi
+function labels(root){
+  root.querySelectorAll('table').forEach(t => {
+    const heads = [...t.querySelectorAll('th')].map(x => x.textContent);
+    t.querySelectorAll('tbody tr').forEach(r => [...r.cells].forEach((c,i) => { if (c.colSpan === 1) c.dataset.label = heads[i] }));
+  });
+}
+new MutationObserver(() => { labels($('#main')); labels($('#dlg')) }).observe(document.body, {childList:true, subtree:true});
+
+/* ---------- oynalar ---------- */
+function open_(html){ const d = $('#dlg'); d.innerHTML = html + '<p><button data-act="close">Yopish</button></p>'; if (!d.open) d.showModal(); d.scrollTop = 0 }
+function person(id){
+  const h = house(id), c = calc(h);
+  open_(`<h2>${esc(h.owner_name)}</h2><p>📞 ${esc(h.phone||'—')}<br>📍 ${esc(address(h))}<br>👥 ${h.people_count || 1} kishi</p>
+    <div class="grid">${card('Jami hisoblangan', money(c.charged))}${card('To‘langan', money(c.paid), 'ok')}${card('Qoldi', money(c.debt), 'no')}${card('Holat', badge(c))}</div>
+    ${c.extra ? `<p class="ok">Ortiqcha to‘lov: ${money(c.extra)}</p>` : ''}
+    <div class="row"><button class="main" data-act="payFor" data-id="${id}">To‘lov kiritish</button>${manager ? `<button data-act="editPerson" data-id="${id}">Tahrirlash</button><button class="red" data-act="delPerson" data-id="${id}">O‘chirish</button>` : ''}</div>
+    <h2>To‘lovlar tarixi</h2>${table(PHEAD, historyRows(paysOf(h)))}`);
+}
+function editPerson(id){
+  if (!data.streets.length) return say('Avval Sozlamalar bo‘limida ko‘cha qo‘shing');
+  const h = id ? house(id) : {};
+  open_(`<h2>${id?'Tahrirlash':'Yangi uy / to‘lovchi'}</h2><form class="fields" data-form="person" data-id="${id||''}">
+    <label>To‘lovchi (F.I.Sh.)<input name="owner_name" value="${esc(h.owner_name)}" required></label><label>Telefon<input name="phone" type="tel" value="${esc(h.phone)}" placeholder="+998"></label>
+    <label>Ko‘cha<select name="street_id">${streetOptions(h.street_id)}</select></label><label>Uy raqami<input name="house_no" value="${esc(h.house_no)}" required></label>
+    <label>Odam soni<input name="people_count" type="number" min="1" value="${h.people_count||1}" required></label><button class="main">Saqlash</button></form>`);
+}
+function payment(id){
+  const p = data.payments.find(x => x.id === id), h = house(p.household_id);
+  open_(`<h2>To‘lov №${id}</h2><p>Sana: ${day(p.created_at)}<br>Qaysi oy uchun: ${p.service_month.slice(0,7)}<br>Summa: <b>${money(p.amount)}</b><br>Usul: ${esc(p.method)}<br>Holat: ${p.status==='cancelled'?'Bekor qilingan':'Tasdiqlangan'}<br>Kim: ${esc(h?.owner_name || 'O‘chirilgan uy')}</p>
+    <div class="row">${h ? `<button data-act="person" data-id="${h.id}">Tarixini ko‘rish</button>`:''}${manager && p.status!=='cancelled' ? `<button class="red" data-act="cancelPay" data-id="${id}">Bekor qilish</button>`:''}</div>`);
+}
+
+/* ---------- harakatlar ---------- */
+async function enter(){
+  const {data:s} = await db.auth.getSession();
+  user = s.session?.user;
+  if (!user) return show('login');
+  const {data:prof} = await db.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  if (!prof) { await db.auth.signOut(); show('login'); return say('Siz xodimlar ro‘yxatida yo‘qsiz') }
+  manager = prof.role === 'manager';
+  page = 'home'; show('app'); await reload();
+}
+const done = async text => { $('#dlg').close(); say(text); render() };
+const actions = {
+  boss: () => db ? enter() : say('Internet yo‘q'),
+  resident: () => db ? show('resident') : say('Internet yo‘q'),
+  home: () => { $('#residentForm').reset(); $('#result').textContent=''; show('start') },
+  go: id => { page = id; filters = {}; $('#nav').classList.remove('open'); render(); window.scrollTo(0,0) },
+  logout: async () => { await db.auth.signOut(); data = {streets:[],households:[],payments:[],tariffs:[]}; $('#loginForm').reset(); show('start') },
+  close: () => $('#dlg').close(),
+  pg: id => { filters.n = +id; page === 'report' ? render() : renderList(); window.scrollTo(0,0) },
+  more: () => $('#nav').classList.toggle('open'),
+  refresh: async () => { await reload(); say('Yangilandi') },
+  excel: () => currentExport ? downloadExcel(currentExport.name, currentExport.head, currentExport.rows) : say('Ma’lumot yo‘q'),
+  sort: id => { sort = {col:+id, dir: sort.col===+id ? -sort.dir : 1}; renderList() },
+  person: id => person(+id), payment: id => payment(+id),
+  editPerson: id => editPerson(+id || 0),
+  payFor: id => open_('<h2>To‘lov qabul qilish</h2>' + payForm(+id)),
+  delPerson: async id => { if (confirm('Uy / to‘lovchi butunlay o‘chirilsinmi?')) { await remove('households', +id); await done('O‘chirildi') } },
+  delStreet: async id => { if (confirm('Ko‘cha o‘chirilsinmi?')) { await remove('streets', +id); await done('O‘chirildi') } },
+  cancelPay: async id => { if (confirm('To‘lov bekor qilinsinmi?')) { await save('payments', {status:'cancelled'}, +id); await done('Bekor qilindi') } }
+};
+const forms = {
+  tariff: async v => { if (confirm(`${v.month} dan boshlab ${v.price} so‘m bo‘lsinmi?`)) { await save('tariffs', {start_month:v.month+'-01', price:+v.price}); await done('Saqlandi') } },
+  street: async v => { await save('streets', {name:v.name.trim()}); await done('Saqlandi') },
+  person: async (v,id) => { await save('households', {...v, street_id:+v.street_id, house_no:v.house_no.trim(), people_count:+v.people_count}, +id || undefined); await done('Saqlandi') },
+  pay: async v => { await save('payments', {household_id:+v.household_id, service_month:v.month+'-01', amount:+v.amount, method:v.method, received_by:user.id}); await done('To‘lov saqlandi') }
+};
+const fail = e => say('Xato: ' + e.message);
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!e.target.closest('#search')) $('#found').hidden = true;
+  if (el) Promise.resolve().then(() => actions[el.dataset.act](el.dataset.id)).catch(fail);
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, v = Object.fromEntries(new FormData(f)), btn = f.querySelector('button');
+  btn.disabled = true;
+  try {
+    if (f.id === 'loginForm'){ const {error} = await db.auth.signInWithPassword(v); if (error) throw error; await enter() }
+    else if (f.id === 'residentForm'){
+      const {data:r, error} = await db.rpc('my_payments', {p_phone:v.phone, p_house:v.house}); if (error) throw error;
+      $('#result').textContent = r.length ? r.map(x => `${x.service_month.slice(0,7)}: ${money(x.amount)}`).join('\n') : 'To‘lov topilmadi. Ma’lumotlarni tekshiring.';
+    } else await forms[f.dataset.form](v, f.dataset.id);
+  } catch (err){ fail(err) }
+  btn.disabled = false;
+});
+let typing;
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset.filter;
+  if (k){ filters[k] = el.value; filters.n = 0; clearTimeout(typing); typing = setTimeout(() => k === 'period' ? render() : renderList(), 250) }
+  if ('pick' in el.dataset){ const sel = el.form.household_id; sel.innerHTML = payOptions(el.value); if (sel.options.length === 2) sel.selectedIndex = 1; suggest(el.form) }
+});
+document.addEventListener('change', e => {
+  if ('pay' in e.target.dataset) suggest(e.target.form);
+  if ('sort' in e.target.dataset){ sort = {col:+e.target.value, dir: e.target.value==='5' ? -1 : 1}; filters.n = 0; renderList() }
+});
+let searching;
+$('#q').oninput = () => { clearTimeout(searching); searching = setTimeout(findPhone, 200) };
+function findPhone(){
+  const d = digits($('#q').value), box = $('#found');
+  box.hidden = d.length < 3;
+  if (box.hidden) return;
+  const hits = active().filter(h => { const p = digits(h.phone); return p && (p.includes(d) || (d.length >= 9 && p.endsWith(d.slice(-9)))) });
+  box.innerHTML = hits.slice(0,20).map(h => `<div data-act="person" data-id="${h.id}"><b>${esc(h.owner_name)}</b><br><span class="muted">${esc(h.phone)} · ${esc(address(h))}</span></div>`).join('') || '<div>Bu telefon raqamli uy topilmadi</div>';
+}
+$('#month').min = START; $('#month').value = thisMonth;
+$('#month').onchange = () => { if (!$('#month').value || $('#month').value < START) $('#month').value = thisMonth; render() };
+if (window.supabase) db = window.supabase.createClient(URL_, KEY_);
+</script>
+</body>
+</html>
